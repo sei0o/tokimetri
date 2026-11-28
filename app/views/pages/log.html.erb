@@ -71,6 +71,27 @@
   #log tr:has(.destroy input:checked) textarea {
     text-decoration: line-through;
   }
+
+  @media (max-width: 600px) {
+    #log thead {
+      display: none;
+    }
+
+    #log tr {
+      display: grid;
+      grid-template-columns: 4rem 4rem 3rem 1fr 2rem;
+    }
+
+    #log td.what {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    #log td.destroy {
+      grid-column: 5;
+      width: auto;
+    }
+  }
 </style>
 
 <nav id="dailynav">

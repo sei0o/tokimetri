@@ -6,7 +6,7 @@
     <%= form.text_field :end_time, value: extended_time(form.object.end_time, @page.date), class: "end" %>
   </td>
   <td class="duration"><%= minutes_to_hm(form.object.duration_minutes) if form.object.duration_minutes %></td>
-  <td><%= form.text_field :what, data: { action: "change->category#guess" } %></td>
+  <td class="what"><%= form.text_field :what, data: { action: "change->category#guess" } %></td>
   <td>
     <%= form.select :category, categories, { include_blank: true }, { class: "category", data: { action: "change->category#colorize input->category#accept" } } %>
   </td>
