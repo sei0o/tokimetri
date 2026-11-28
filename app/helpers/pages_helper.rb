@@ -104,7 +104,8 @@ module PagesHelper
   # ↻ はルーティン、色つきは天使の取り分
   def disposable_formula(parts)
     angel = tag.span(minutes_to_hm(parts[:angel]), style: "color: #{@categories[DisposableTime::ANGEL]}", title: DisposableTime::ANGEL)
-    breakdown = tag.span(safe_join([ "= #{minutes_to_hm(parts[:awake])} − ↻ #{minutes_to_hm(parts[:routine])} − ", angel ]), class: "formula")
+    routine = " − ↻ #{minutes_to_hm(parts[:routine])}" unless parts[:routine].zero?
+    breakdown = tag.span(safe_join([ "= #{minutes_to_hm(parts[:awake])}#{routine} − ", angel ]), class: "formula")
     safe_join([ minutes_to_hm(parts[:disposable]), breakdown ], " ")
   end
 

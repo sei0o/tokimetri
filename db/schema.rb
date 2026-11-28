@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_23_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_28_000001) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -130,6 +130,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_23_000003) do
     t.datetime "updated_at", null: false
     t.string "timezone", default: "Tokyo"
     t.string "batch_id"
+    t.date "routines_copied_on"
   end
 
   create_table "tasks", force: :cascade do |t|
@@ -142,7 +143,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_23_000003) do
     t.string "category"
     t.integer "estimate_minutes"
     t.integer "project_id"
+    t.integer "planner_list_id"
     t.index ["date"], name: "index_tasks_on_date"
+    t.index ["planner_list_id"], name: "index_tasks_on_planner_list_id"
     t.index ["project_id"], name: "index_tasks_on_project_id"
     t.index ["week"], name: "index_tasks_on_week"
   end
@@ -159,5 +162,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_23_000003) do
   add_foreign_key "records", "pages"
   add_foreign_key "records", "projects"
   add_foreign_key "sessions", "users"
+  add_foreign_key "tasks", "planner_lists"
   add_foreign_key "tasks", "projects"
 end

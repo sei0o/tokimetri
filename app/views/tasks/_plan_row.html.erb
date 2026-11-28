@@ -1,6 +1,18 @@
-<tr id="task_<%= task.id %>" data-id="<%= task.id %>" data-project="<%= task.project_id %>" style="background-color: <%= hex_to_pastel(@categories[task.category]) %>">
+<tr id="task_<%= task.id %>" data-id="<%= task.id %>" data-project="<%= task.project_id %>" data-routine="<%= task.planner_list_id %>" style="background-color: <%= hex_to_pastel(@categories[task.category]) %>">
   <td class="check"><input type="checkbox" data-action="plan#done" data-plan-id-param="<%= task.id %>"></td>
-  <td><%= text_field_tag "task[content]", task.content, id: nil, data: { action: "change->category#guess change->plan#save" } %></td>
+  <td>
+    <%= text_field_tag "task[content]", task.content, id: nil, data: { action: "change->category#guess change->plan#save" } %>
+    <% if task.planner_list && @context && (items = task.planner_list.checklist(@context)).any? %>
+      <details>
+        <summary>チェックリスト</summary>
+        <ul>
+          <% items.each do |item| %>
+            <li><label><input type="checkbox"> <%= item.content %></label></li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  </td>
   <td class="estimate"><%= minutes_field_tag "task[estimate_minutes]", task.estimate_minutes, id: nil, data: { action: "change->plan#save" } %></td>
   <td class="category">
     <%= select_tag "task[category]", options_for_select(category_options, task.category), id: nil, include_blank: true, class: "category",

@@ -44,4 +44,19 @@ class TaskTest < ActiveSupport::TestCase
   test "見積もりは「1:30」でも「90」でも 90 分" do
     assert_equal [ 90, 90, nil, nil ], [ "1:30", "90", "", "そのうち" ].map { Task.new(estimate_minutes: _1).estimate_minutes }
   end
+
+  test "ルーティンは一日に一度だけ今日のタスクになり、前の日にやらなかった分は消える" do
+    list = PlannerList.create!(title: "朝の準備", wdays: "0123456", category: "生活", estimate_minutes: 30)
+    PlannerList.create!(title: "掃除", wdays: "6")
+    Task.create!(content: "朝の準備", date: @today - 1.day, planner_list: list)
+
+    Task.copy_routines(@today, nil)
+    task = Task.on(@today).sole
+    assert_equal [ "朝の準備", "生活", 30, list ], [ task.content, task.category, task.estimate_minutes, task.planner_list ]
+    assert_empty Task.left_in_week(@today)
+
+    task.destroy
+    Task.copy_routines(@today, nil)
+    assert_empty Task.on(@today)
+  end
 end

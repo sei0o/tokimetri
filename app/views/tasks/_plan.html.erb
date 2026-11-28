@@ -29,40 +29,4 @@
       </table>
     </details>
   <% end %>
-
-  <% if @routines.present? %>
-    <p>ルーティン</p>
-    <table class="sheet">
-      <%= render "tasks/plan_columns" %>
-      <tbody>
-        <% @routines.each do |routine| %>
-          <% list = routine[:list] %>
-          <tr style="background-color: <%= hex_to_pastel(@categories[list.category]) %>">
-            <td class="check"><%= list.period %></td>
-            <td>
-              <details>
-                <summary><%= list.title %></summary>
-                <ul>
-                  <% routine[:items].each do |item| %>
-                    <li><label><input type="checkbox"> <%= item.content %></label></li>
-                  <% end %>
-                </ul>
-              </details>
-            </td>
-            <td class="duration">
-              <% if routine[:done].any? %>
-                進行中
-              <% else %>
-                <%= minutes_to_hm(routine[:typical]) %>
-              <% end %>
-            </td>
-            <td class="category"><%= list.category %></td>
-            <td class="actions">
-              <button type="button" data-action="plan#start" data-plan-what-param="<%= list.title %>" data-plan-category-param="<%= list.category %>">始める</button>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% end %>
 </section>

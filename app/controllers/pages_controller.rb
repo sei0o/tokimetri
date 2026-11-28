@@ -143,17 +143,15 @@ class PagesController < ApplicationController
 
   def log
     @categories = Setting.instance.categories
-    @tasks = Task.on(@date)
+    Task.copy_routines(@date, @page) if @date == current_date
+    @tasks = Task.on(@date).includes(planner_list: :planner_items)
     @disposable = DisposableTime.new(@date, current_time)
+    @context = { date: @date }
     return unless @date == current_date
 
     @left_in_week = Task.left_in_week(@date)
     @pace = Page.weekly_pace(@date, current_time)
-    context = { date: @date, rain: WeatherService.rain? }
-    @routines = PlannerList.on(@date).reject { _1.finished_on?(@page) }.map do |list|
-      { list: list, items: list.planner_items.select { |item| item.task? && item.visible?(context) },
-        typical: list.typical_minutes(@date), done: list.records_on(@page) }
-    end
+    @context[:rain] = WeatherService.rain?
   end
 
   def analyze

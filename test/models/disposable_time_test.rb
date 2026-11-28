@@ -39,4 +39,11 @@ class DisposableTimeTest < ActiveSupport::TestCase
 
     assert_equal({ disposable: 16 * 60 - 90 - 120, awake: 16 * 60, routine: 90, angel: 120 }, DisposableTime.actual(page))
   end
+
+  test "ルーティンを今日のタスクにした後は、今日の残りからルーティンを引かない" do
+    Setting.instance.update!(routines_copied_on: Date.new(2026, 10, 21))
+    time = DisposableTime.new(Date.new(2026, 10, 21), Time.zone.parse("2026-10-21 00:00"))
+
+    assert_equal 0, time.left_parts[:routine]
+  end
 end

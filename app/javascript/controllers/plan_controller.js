@@ -74,15 +74,16 @@ export default class extends Controller {
     if (this.hasFreeTarget) this.freeTarget.textContent = toHM(this.leftValue - minutes)
   }
 
-  // log に行を始めてもらう。タスクなら plan からは消える
-  start({ params: { id, what, category }, target }) {
+  // log に行を始めてもらう。チェックリストを見ながらやるルーティンは、終わるまで残す
+  start({ params: { id }, target }) {
     const row = target.closest("tr")
-    if (id) {
-      what = row.querySelector("[name='task[content]']").value
-      category = row.querySelector("[name='task[category]']").value
-    }
+    const what = row.querySelector("[name='task[content]']").value
+    const category = row.querySelector("[name='task[category]']").value
     this.dispatch("start", { detail: { what, category, project: row.dataset.project } })
-    row.querySelector("details")?.setAttribute("open", "")
-    if (id) this.done({ params: { id }, target })
+    if (row.dataset.routine) {
+      row.querySelector("details")?.setAttribute("open", "")
+    } else {
+      this.done({ params: { id }, target })
+    }
   }
 }

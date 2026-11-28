@@ -47,7 +47,12 @@ class DisposableTime
 
   private
 
-  def unfinished = routines(@today).reject { _1.finished_on?(@page) }
+  # 今日のタスクにコピーした後は、ルーティンも割当の側で数える
+  def unfinished
+    return [] if Setting.instance.routines_copied_on == @today
+
+    routines(@today).reject { _1.finished_on?(@page) }
+  end
 
   def routines(date)
     (@routines ||= {})[date.wday] ||= PlannerList.on(date).to_a

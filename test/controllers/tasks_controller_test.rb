@@ -37,7 +37,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='move[#{task.id}]'] option[value=?]", "2026-10-29"
   end
 
-  test "log ページに今日のタスクとルーティンが出る" do
+  test "log ページに今日のタスクと、タスクになったルーティンが出る" do
     list = PlannerList.create!(slug: "morning", title: "朝の準備", wdays: "0123456", category: "生活")
     list.planner_items.create!(content: "顔洗う")
     task = Task.create!(content: "輪講", date: Date.current)
@@ -45,10 +45,11 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.parse("#{Date.current} 12:00") do
       get log_path(Date.current.strftime("%Y%m%d"))
     end
+    routine = list.tasks.sole
     assert_select "#task_#{task.id} input[value=?]", "輪講"
-    assert_select "#plan summary", text: "朝の準備"
-    assert_select "#plan button[data-plan-category-param=?]", "生活"
-    assert_select "#plan li", text: /顔洗う/
+    assert_select "#task_#{routine.id} input[value=?]", "朝の準備"
+    assert_select "#task_#{routine.id} option[selected]", text: "生活"
+    assert_select "#task_#{routine.id} li", text: /顔洗う/
   end
 
   test "inbox で見積もりを入れると合計が出る" do
@@ -72,7 +73,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "研究", task.category
   end
 
-  test "終わったルーティンは今日のページから消える" do
+  test "終わったルーティンは今日のタスクにならない" do
     PlannerList.create!(title: "朝の準備", wdays: "0123456")
     PlannerList.create!(title: "夜の支度", wdays: "0123456")
     start = Time.zone.parse("#{Date.current} 08:00")
@@ -81,8 +82,8 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.parse("#{Date.current} 12:00") do
       get log_path(Date.current.strftime("%Y%m%d"))
     end
-    assert_select "#plan summary", text: "夜の支度"
-    assert_select "#plan summary", text: "朝の準備", count: 0
+    assert_select "#plan input[value=?]", "夜の支度"
+    assert_select "#plan input[value=?]", "朝の準備", count: 0
   end
 
   test "plan で欄を書き換えられる" do
@@ -151,6 +152,6 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     get log_path("20261021")
 
     assert_select "p", text: /可処分 予定/, count: 0
-    assert_select "p", text: /可処分 実際 14:00 = 16:00 − ↻ 0:00 − 2:00/
+    assert_select "p", text: /可処分 実際 14:00 = 16:00 − 2:00/
   end
 end

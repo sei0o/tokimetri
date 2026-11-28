@@ -4,6 +4,7 @@ class PlannerList < ApplicationRecord
 
   attribute :estimate_minutes, MinutesType.new
 
+  has_many :tasks, dependent: :nullify
   has_many :planner_items, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :planner_list
   accepts_nested_attributes_for :planner_items, reject_if: ->(attrs) { attrs[:id].blank? && attrs[:content].blank? }
 
@@ -59,6 +60,8 @@ class PlannerList < ApplicationRecord
   end
 
   private_class_method :candidate
+
+  def checklist(context) = planner_items.select { _1.task? && _1.visible?(context) }
 
   def finished_on?(page) = records_on(page).any?(&:end_time)
 
