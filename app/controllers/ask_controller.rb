@@ -94,14 +94,8 @@ class AskController < ApplicationController
   end
 
   def run_sql(sql)
-    raise "SELECT以外は実行できません" unless sql.strip.upcase.start_with?("SELECT")
-
-    db = SQLite3::Database.new(Rails.configuration.database_configuration[Rails.env]["database"])
-    db.results_as_hash = true
-    db.execute(sql)
+    ReadonlyQuery.run(sql).to_hashes
   rescue => e
     { error: e.message }
-  ensure
-    db&.close
   end
 end

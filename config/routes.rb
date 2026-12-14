@@ -25,6 +25,10 @@ Rails.application.routes.draw do
   # その他のルート
   get "/pages", to: "pages#index", as: :pages
   get "/pages/:month", to: "pages#index", as: :pages_month
+  get "/api", to: "api#index", as: :api
+  get "/api/timelog", to: "api#timelog", as: :api_timelog
+  get "/api/query", to: "api#query", as: :api_query
+
   get "/ask", to: "ask#index", as: :ask
   post "/ask", to: "ask#create"
   get "/search", to: "pages#search", as: :search

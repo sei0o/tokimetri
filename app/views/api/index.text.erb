@@ -1,0 +1,42 @@
+tokimetri 読み取り専用 API
+
+ユーザーの時間記録（タイムログ）を読むための API です。
+すべて GET で、結果は CSV のテキストです。
+今日は <%= @today %>（<%= @today.strftime("%a") %>）です。
+
+## 期間の記録を取る
+
+<%= api_timelog_url(format: :csv, token: @token, from: @today - 6, to: @today) %>
+
+from, to は YYYY-MM-DD。省略すると to は今日、from は to の 30 日前。
+
+## SQL で集計する
+
+<%= api_query_url(format: :csv, token: @token, sql: "SELECT category, SUM(minutes) AS minutes FROM timelog WHERE date >= '#{@today - 6}' GROUP BY category ORDER BY minutes DESC") %>
+
+sql に SQLite の SELECT 文を入れる（URL エンコードする）。
+結果は最大 <%= ReadonlyQuery::MAX_ROWS %> 行。超えると末尾に "# truncated" と出る。
+長い期間を見るときは生データを取らず、SQL で集計すること。
+
+## テーブル
+
+timelog（基本はこれを使う）
+- date: 記録した日（YYYY-MM-DD）。深夜の記録は前日の日付に入ることがある
+- start_time, end_time: ローカル時刻（YYYY-MM-DD HH:MM）。前日から続く睡眠は start_time が空、記録中やメモは end_time が空
+- minutes: 所要時間（分）
+- what: 何をしたか
+- category: カテゴリ
+- kind: activity（活動）または note（メモ。what に自由文が入る）
+
+pages（1 日 1 行）
+- date, content, plan, note
+
+planner_lists, planner_items: チェックリスト
+
+## カテゴリ
+
+<%= @categories.join(", ") %>
+
+## what のよくある値
+
+<%= @whats.join(", ") %>
