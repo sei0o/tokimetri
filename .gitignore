@@ -40,3 +40,4 @@ vendor/
 
 copy_db.sh
 docs/
+/bin/deploy
