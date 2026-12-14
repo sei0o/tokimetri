@@ -29,8 +29,6 @@ Rails.application.routes.draw do
   get "/api/timelog", to: "api#timelog", as: :api_timelog
   get "/api/query", to: "api#query", as: :api_query
 
-  get "/ask", to: "ask#index", as: :ask
-  post "/ask", to: "ask#create"
   get "/search", to: "pages#search", as: :search
   get "/view", to: "pages#view", as: :view
   get "/about", to: "pages#about", as: :about

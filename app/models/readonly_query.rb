@@ -25,8 +25,6 @@ class ReadonlyQuery
       end
       truncated ? csv + "# truncated at #{MAX_ROWS} rows\n" : csv
     end
-
-    def to_hashes = rows.map { columns.zip(_1).to_h }
   end
 
   def self.run(sql, *binds)
